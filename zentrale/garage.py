@@ -39,6 +39,7 @@ class Garage():
         #logger.info("Sending LWT Online Message")
         self.mqttclient.loop_start()
         self.garagentor = ""
+        self.meldung = ""
         self.garagenmeldung(self.garagenmelder)
 
     def __del__(self):
@@ -55,7 +56,7 @@ class Garage():
         # Move garage door if topic is Garage/Tor/Kommando
         payload = msg.payload.decode('UTF-8')
         if(msg.topic == "Garage/Tor/Kommando"):
-            if(payload == "auf"):
+            if(payload == "OPEN" or payload == "ON"):
                 self.set_tor("auf")
                 logger.info("Tor auf")
             else:
@@ -75,13 +76,15 @@ class Garage():
                     logger.debug("Same state, not publishing")
                 else:
                     self.garagentor = "auf"
-                    self.mqttclient.publish("Garage/Tor/Zustand", self.garagentor, retain=True)
+                    self.meldung = "OPEN"
+                    self.mqttclient.publish("Garage/Tor/Zustand", self.meldung, retain=True)
             else:
                 if(self.garagentor == "zu"):
                     logger.debug("Same state, not publishing")
                 else:
+                    self.meldung = "CLOSED"
                     self.garagentor = "zu"
-                    self.mqttclient.publish("Garage/Tor/Zustand", self.garagentor, retain=True)
+                    self.mqttclient.publish("Garage/Tor/Zustand", self.meldung, retain=True)
         except Exception as e:
             logger.error(e)
 
